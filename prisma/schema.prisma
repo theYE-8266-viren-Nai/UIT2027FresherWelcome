@@ -13,10 +13,14 @@ model Ballot {
   fingerprint        String   @unique
   queenCandidateId   String
   princessCandidateId String
+  kingCandidateId    String?
+  princeCandidateId  String?
   createdAt          DateTime @default(now())
 
   @@index([queenCandidateId])
   @@index([princessCandidateId])
+  @@index([kingCandidateId])
+  @@index([princeCandidateId])
   @@index([createdAt])
   @@map("uit_fresher_ballots")
 }

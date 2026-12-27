@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "UIT Fresher Welcome 2027 | Queen & Princess",
-  description: "Vote for the UIT Fresher Welcome Queen and Princess.",
+  title: "UIT Fresher Welcome 2027 | Royalty Voting",
+  description: "Vote for the UIT Fresher Welcome Queen, Princess, King, and Prince.",
   openGraph: {
     title: "UIT Fresher Welcome 2027",
-    description: "Choose one Queen and one Princess from the ten nominees.",
+    description: "Choose one nominee for each of the four royalty titles.",
     type: "website",
   },
 };
