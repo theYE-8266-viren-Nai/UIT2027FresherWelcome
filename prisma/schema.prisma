@@ -1,0 +1,30 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Ballot {
+  id                 String   @id @default(cuid())
+  fingerprint        String   @unique
+  queenCandidateId   String
+  princessCandidateId String
+  createdAt          DateTime @default(now())
+
+  @@index([queenCandidateId])
+  @@index([princessCandidateId])
+  @@index([createdAt])
+  @@map("ballots")
+}
+
+model VotingState {
+  id        Int      @id @default(1)
+  isOpen    Boolean  @default(false)
+  updatedAt DateTime @updatedAt
+
+  @@map("voting_state")
+}
