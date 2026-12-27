@@ -1,6 +1,6 @@
 # UIT Fresher Welcome 2027 · Royalty Voting
 
-Voters choose one nominee each for Queen, Princess, King, and Prince. Queen and Princess share ten nominees, and King and Prince share eleven. Each pair must contain different nominees. One combined ballot is recorded per browser fingerprint. Admin results and the voting open/close switch are protected by HTTP Basic Authentication.
+Voters choose one nominee each for Queen, Princess, King, and Prince. Queen and Princess share ten nominees, and King and Prince share eleven. Each pair must contain different nominees. One combined ballot is recorded per browser fingerprint. Admins sign in through the app.
 
 ## Run locally
 
@@ -16,13 +16,13 @@ Requirements: Node.js 20.9 or later and the hosted Supabase project.
    ```
 
 4. Start the app with `npm run dev`, then open http://localhost:3000.
-5. Visit `/admin` and sign in with the admin environment credentials to open voting and view the separate tallies.
+5. Set `ADMIN_SESSION_SECRET` to a private 32-byte random secret (64 hex characters). Generate one locally with `node -p "require('node:crypto').randomBytes(32).toString('hex')"`. Visit `/admin` and sign in with the admin environment credentials to open voting and view the separate tallies.
 
 ## Ballot behavior
 
 - Each new ballot stores all four choices in one database row. Earlier Queen and Princess ballots still count toward those two titles.
 - The API validates all four nominee IDs and rejects matching choices within either pair or submissions while voting is closed.
-- A unique fingerprint constraint blocks a second ballot from the same browser fingerprint. Browser fingerprints are a deterrent, not identity verification; a voter can evade this by changing browsers or resetting browser data.
+- A unique fingerprint constraint blocks a second ballot from the same browser fingerprint. Browser fingerprints provide duplicate protection but do not establish student eligibility.
 - Admin results contain the submitted ballot count and independent totals for each title. Admin credentials must be configured before using `/admin`.
 
 ## Candidate images
@@ -31,4 +31,6 @@ The candidate collages in `public/candidates/` come from the [nominee spreadshee
 
 ## Deployment
 
-Configure `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `DATABASE_URL`, `DIRECT_URL`, `ADMIN_USERNAME`, and `ADMIN_PASSWORD` in Vercel. For Neon, use the pooled URL for `DATABASE_URL` and the direct URL for `DIRECT_URL`. On an existing shared database, apply [the targeted King and Prince SQL upgrade](prisma/sql/add-king-prince-votes.sql) to the existing `uit_fresher_ballots` table using the direct connection. Keep admin credentials and the database password private. Supabase SSR refreshes cookie sessions when configured, and Prisma connects to the database selected by `DATABASE_URL`.
+Configure `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `DATABASE_URL`, `DIRECT_URL`, `ADMIN_USERNAME`, `ADMIN_PASSWORD`, and `ADMIN_SESSION_SECRET` in Vercel. For Neon, use the pooled URL for `DATABASE_URL` and the direct URL for `DIRECT_URL`. On an existing shared database, apply [the targeted King and Prince SQL upgrade](prisma/sql/add-king-prince-votes.sql) to the existing `uit_fresher_ballots` table using the direct connection. Keep admin credentials, the session secret, and the database password private. Supabase SSR refreshes cookie sessions when configured, and Prisma connects to the database selected by `DATABASE_URL`.
+
+After creating the voting tables, apply [the targeted security SQL upgrade](prisma/sql/add-voting-security.sql) using the direct connection. This sets up admin session revocation and sign-in throttling.
