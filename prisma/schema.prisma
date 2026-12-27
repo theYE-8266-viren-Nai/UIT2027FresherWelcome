@@ -18,7 +18,7 @@ model Ballot {
   @@index([queenCandidateId])
   @@index([princessCandidateId])
   @@index([createdAt])
-  @@map("ballots")
+  @@map("uit_fresher_ballots")
 }
 
 model VotingState {
@@ -26,5 +26,5 @@ model VotingState {
   isOpen    Boolean  @default(false)
   updatedAt DateTime @updatedAt
 
-  @@map("voting_state")
+  @@map("uit_fresher_voting_state")
 }
