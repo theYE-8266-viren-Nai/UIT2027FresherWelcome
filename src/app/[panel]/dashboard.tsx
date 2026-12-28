@@ -10,7 +10,7 @@ type Result = Nominee & { votes: number };
 type TitleId = (typeof ballotTitles)[number]["id"];
 type Data = { isOpen: boolean; ballots: number } & Record<TitleId, Result[]>;
 
-export default function AdminPage() {
+export default function AdminDashboard({ signInPath }: { signInPath: string }) {
   const [data, setData] = useState<Data | null>(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -27,7 +27,7 @@ export default function AdminPage() {
     try {
       const response = await fetch("/api/admin/results", { cache: "no-store" });
       if (response.status === 401) {
-        window.location.replace("/admin/sign-in");
+        window.location.replace(signInPath);
         return;
       }
       const json = await response.json();
@@ -39,7 +39,7 @@ export default function AdminPage() {
     } finally {
       setRefreshing(false);
     }
-  }, []);
+  }, [signInPath]);
 
   useEffect(() => { void refresh(); }, [refresh]);
 
@@ -53,7 +53,7 @@ export default function AdminPage() {
         body: JSON.stringify({ isOpen }),
       });
       if (response.status === 401) {
-        window.location.replace("/admin/sign-in");
+        window.location.replace(signInPath);
         return;
       }
       const result = await response.json();
@@ -71,7 +71,7 @@ export default function AdminPage() {
     try {
       const response = await fetch("/api/admin/session", { method: "DELETE" });
       if (!response.ok) throw new Error("Could not sign out. Please try again.");
-      window.location.replace("/admin/sign-in");
+      window.location.replace(signInPath);
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : "Could not sign out.");
       setSigningOut(false);
@@ -90,7 +90,7 @@ export default function AdminPage() {
         body: JSON.stringify({ confirm: true }),
       });
       if (response.status === 401) {
-        window.location.replace("/admin/sign-in");
+        window.location.replace(signInPath);
         return;
       }
       if (!response.ok) {

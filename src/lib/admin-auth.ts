@@ -38,8 +38,8 @@ export async function createAdminSession() {
   return token;
 }
 
-export async function hasAdminSession(request: NextRequest) {
-  const hash = tokenHash(request.cookies.get(ADMIN_SESSION_COOKIE)?.value);
+export async function hasAdminSession(token: string | undefined) {
+  const hash = tokenHash(token);
   if (!hash) return false;
   const rows = await prisma.$queryRaw<{ active: boolean }[]>`
     SELECT EXISTS (
@@ -71,7 +71,9 @@ export async function allowAdminLoginAttempt() {
 export async function denyAdminApi(request: NextRequest) {
   const headers = { "Cache-Control": "private, no-store" };
   try {
-    if (!await hasAdminSession(request)) return NextResponse.json({ error: "Unauthorized" }, { status: 401, headers });
+    if (!await hasAdminSession(request.cookies.get(ADMIN_SESSION_COOKIE)?.value)) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401, headers });
+    }
   } catch {
     return NextResponse.json({ error: "Admin access is temporarily unavailable." }, { status: 503, headers });
   }
