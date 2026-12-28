@@ -1,18 +1,15 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { candidates, isCandidateId, kingAndPrinceNominees } from "@/lib/candidates";
+import { candidates, isCandidateId, kingNominees } from "@/lib/candidates";
 
 export async function POST(request: Request) {
   let body: unknown;
   try { body = await request.json(); } catch { return NextResponse.json({ error: "Invalid request." }, { status: 400 }); }
   if (!body || typeof body !== "object" || Array.isArray(body)) return NextResponse.json({ error: "Invalid request." }, { status: 400 });
-  const { queenCandidateId, princessCandidateId, kingCandidateId, princeCandidateId, fingerprint } = body as Record<string, unknown>;
-  if (!isCandidateId(queenCandidateId, candidates) || !isCandidateId(princessCandidateId, candidates) ||
-      !isCandidateId(kingCandidateId, kingAndPrinceNominees) || !isCandidateId(princeCandidateId, kingAndPrinceNominees)) {
-    return NextResponse.json({ error: "Choose a valid nominee for all four titles." }, { status: 400 });
+  const { queenCandidateId, kingCandidateId, fingerprint } = body as Record<string, unknown>;
+  if (!isCandidateId(queenCandidateId, candidates) || !isCandidateId(kingCandidateId, kingNominees)) {
+    return NextResponse.json({ error: "Choose a valid King nominee and a valid Queen nominee." }, { status: 400 });
   }
-  if (queenCandidateId === princessCandidateId) return NextResponse.json({ error: "Your Queen and Princess choices must be different." }, { status: 400 });
-  if (kingCandidateId === princeCandidateId) return NextResponse.json({ error: "Your King and Prince choices must be different." }, { status: 400 });
   if (typeof fingerprint !== "string" || fingerprint.length < 10 || fingerprint.length > 200) return NextResponse.json({ error: "Could not verify this browser. Refresh the page and try again." }, { status: 400 });
   try {
     const recorded = await prisma.$transaction(async (tx) => {
@@ -22,7 +19,8 @@ export async function POST(request: Request) {
       `;
       if (!state?.isOpen) return false;
       await tx.ballot.create({
-        data: { fingerprint, queenCandidateId, princessCandidateId, kingCandidateId, princeCandidateId },
+        data: { fingerprint, queenCandidateId, kingCandidateId },
+        select: { id: true },
       });
       return true;
     });

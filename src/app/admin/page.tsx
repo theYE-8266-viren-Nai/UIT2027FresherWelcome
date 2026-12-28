@@ -190,8 +190,9 @@ export default function AdminPage() {
           </section>
 
           <div className="rankings">
-            <RankedResults first="king" second="prince" data={data} loading={refreshing} />
-            <RankedResults first="queen" second="princess" data={data} loading={refreshing} />
+            {ballotTitles.map(({ id, name }) => (
+              <RankedResults key={id} id={id} name={name} data={data} loading={refreshing} />
+            ))}
           </div>
         </main>
       </div>
@@ -209,7 +210,7 @@ export default function AdminPage() {
       </dialog>
       <dialog ref={resetDialog} className="app-dialog" aria-labelledby="reset-heading" aria-describedby="reset-description">
         <h2 id="reset-heading">Reset all votes?</h2>
-        <p id="reset-description">This permanently deletes all submitted ballots for Queen, Princess, King, and Prince. Everyone who already voted can vote again.</p>
+        <p id="reset-description">This permanently deletes all submitted ballots, including historical ballots. Everyone who already voted can vote again.</p>
         <div className="dialog-actions">
           <form method="dialog"><button className="action" autoFocus>Cancel</button></form>
           <button className="action action-danger" onClick={() => void resetVotes()}>Reset all votes</button>
@@ -219,34 +220,24 @@ export default function AdminPage() {
   );
 }
 
-function RankedResults({ first, second, data, loading }: {
-  first: TitleId;
-  second: TitleId;
+function RankedResults({ id, name, data, loading }: {
+  id: TitleId;
+  name: string;
   data: Data | null;
   loading: boolean;
 }) {
-  const [rankBy, setRankBy] = useState(first);
-  const firstTitle = ballotTitles.find(({ id }) => id === first)?.name;
-  const secondTitle = ballotTitles.find(({ id }) => id === second)?.name;
-  const rows = data?.[rankBy] ?? [];
+  const rows = data?.[id] ?? [];
   const total = rows.reduce((sum, { votes }) => sum + votes, 0);
 
   return (
-    <section className="ranked-section" aria-labelledby={`${first}-results`}>
+    <section className="ranked-section" aria-labelledby={`${id}-results`}>
       <header className="ranked-heading">
-        <h2 id={`${first}-results`}>{firstTitle} &amp; {secondTitle}</h2>
-        <div className="result-switch" role="group" aria-label={`${firstTitle} and ${secondTitle} results`}>
-          {([first, second] as const).map((id) => (
-            <button key={id} type="button" aria-pressed={rankBy === id} onClick={() => setRankBy(id)}>
-              {id === first ? firstTitle : secondTitle}
-            </button>
-          ))}
-        </div>
+        <h2 id={`${id}-results`}>{name} rankings</h2>
       </header>
       {!rows.length && (
         <p className="empty-note" role="status">{data ? "No nominees in this category." : loading ? "Loading vote totals…" : "Vote totals are unavailable."}</p>
       )}
-      <ol className="ranked-list" aria-label={`${rankBy} rankings`}>
+      <ol className="ranked-list" aria-labelledby={`${id}-results`}>
         {rows.map((row) => {
           const rank = rows.findIndex(({ votes }) => votes === row.votes) + 1;
           const share = total ? (row.votes / total) * 100 : 0;

@@ -12,7 +12,8 @@ model Ballot {
   id                 String   @id @default(cuid())
   fingerprint        String   @unique
   queenCandidateId   String
-  princessCandidateId String
+  // Retained for historical ballots.
+  princessCandidateId String?
   kingCandidateId    String?
   princeCandidateId  String?
   createdAt          DateTime @default(now())

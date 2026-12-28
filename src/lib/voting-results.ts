@@ -1,31 +1,23 @@
-import { candidates, kingAndPrinceNominees, type Nominee } from "@/lib/candidates";
+import { candidates, kingNominees, type Nominee } from "@/lib/candidates";
 import { prisma } from "@/lib/prisma";
 
 export async function readVotingResults() {
   const queenTotals = prisma.ballot.groupBy({ by: ["queenCandidateId"], _count: { _all: true } });
-  const princessTotals = prisma.ballot.groupBy({ by: ["princessCandidateId"], _count: { _all: true } });
   const kingTotals = prisma.ballot.groupBy({
     by: ["kingCandidateId"], _count: { _all: true }, where: { kingCandidateId: { not: null } },
   });
-  const princeTotals = prisma.ballot.groupBy({
-    by: ["princeCandidateId"], _count: { _all: true }, where: { princeCandidateId: { not: null } },
-  });
-  const [state, ballots, queens, princesses, kings, princes] = await prisma.$transaction([
+  const [state, ballots, queens, kings] = await prisma.$transaction([
     prisma.votingState.findUnique({ where: { id: 1 } }),
     prisma.ballot.count(),
     queenTotals,
-    princessTotals,
     kingTotals,
-    princeTotals,
   ], { isolationLevel: "RepeatableRead" });
 
   return {
     isOpen: state?.isOpen ?? false,
     ballots,
     queen: withTotals(candidates, queens.map((row) => [row.queenCandidateId, row._count._all])),
-    princess: withTotals(candidates, princesses.map((row) => [row.princessCandidateId, row._count._all])),
-    king: withTotals(kingAndPrinceNominees, kings.map((row) => [row.kingCandidateId, row._count._all])),
-    prince: withTotals(kingAndPrinceNominees, princes.map((row) => [row.princeCandidateId, row._count._all])),
+    king: withTotals(kingNominees, kings.map((row) => [row.kingCandidateId, row._count._all])),
   };
 }
 

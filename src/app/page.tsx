@@ -14,10 +14,8 @@ type CategoryLink = Pick<(typeof ballotTitles)[number], "id" | "name"> & { selec
 export default function Home() {
   const [status, setStatus] = useState<Status | null>(null);
   const [choices, setChoices] = useState<Record<BallotField, string>>({
-    queenCandidateId: "",
-    princessCandidateId: "",
     kingCandidateId: "",
-    princeCandidateId: "",
+    queenCandidateId: "",
   });
   const [reviewField, setReviewField] = useState<BallotField | null>(null);
   const [busy, setBusy] = useState(false);
@@ -27,9 +25,7 @@ export default function Home() {
   const scrollRegion = useRef<HTMLElement>(null);
   const reviewDialog = useRef<HTMLDialogElement>(null);
   const canSelect = Boolean(status?.isOpen) && !done && !busy;
-  const canSubmit = canSelect && ballotTitles.every(({ field, pairedField }) =>
-    choices[field] && choices[field] !== choices[pairedField],
-  );
+  const canSubmit = canSelect && ballotTitles.every(({ field }) => Boolean(choices[field]));
 
   useEffect(() => {
     async function loadStatus() {
@@ -88,7 +84,7 @@ export default function Home() {
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Vote could not be recorded.");
       setDone(true);
-      setMessage("All four votes have been recorded. Thank you!");
+      setMessage("Your King and Queen votes have been recorded. Thank you!");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Vote could not be recorded.");
     } finally {
@@ -122,7 +118,7 @@ export default function Home() {
           <div className="voting-layout">
             <aside className="ballot-intro" aria-labelledby="ballot-heading">
               <h1 id="ballot-heading">Choose your royalty.</h1>
-              <p className="hero-description">Choose your Queen, Princess, King, and Prince for UIT Fresher Welcome 2027.</p>
+              <p className="hero-description">Choose your King and Queen for UIT Fresher Welcome 2027.</p>
               <dl className="event-details">
                 <div><dt>Event</dt><dd>UIT Fresher Welcome 2027</dd></div>
                 <div><dt>Ballot</dt><dd>{titles.length} titles</dd></div>
@@ -142,7 +138,7 @@ export default function Home() {
             <div className="ballot-content">
               <CategoryNavigation className="category-nav-compact" titles={titles} activeSection={activeSection} />
 
-              {titles.map(({ id, field, pairedField, name, nominees, selected }) => (
+              {titles.map(({ id, field, name, nominees, selected }) => (
                 <section className="ballot-category" aria-labelledby={`${id}-grid`} key={id}>
                   <header className="category-heading">
                     <h2 id={`${id}-grid`} tabIndex={-1}>{name} nominees</h2>
@@ -156,10 +152,9 @@ export default function Home() {
                         candidate={candidate}
                         title={name}
                         number={index + 1}
-                        priority={id === "queen" && index === 0}
+                        priority={id === ballotTitles[0].id && index === 0}
                         selected={choices[field] === candidate.id}
                         disabled={!canSelect}
-                        pairedSelection={choices[pairedField] === candidate.id}
                         onSelect={() => {
                           setChoices((current) => ({ ...current, [field]: candidate.id }));
                           setReviewField(field);
@@ -170,7 +165,7 @@ export default function Home() {
                   </div>
                 </section>
               ))}
-              <footer className="ballot-note">One ballot per browser. All four selections are submitted together.</footer>
+              <footer className="ballot-note">One ballot per browser. Both selections are submitted together.</footer>
             </div>
           </div>
         </div>
@@ -205,7 +200,7 @@ export default function Home() {
 
       <dialog ref={reviewDialog} className="app-dialog" aria-labelledby="review-heading" aria-describedby="review-description">
         <h2 id="review-heading">Review your ballot</h2>
-        <p id="review-description">Check your selections before submitting all four votes.</p>
+        <p id="review-description">Check your King and Queen selections before submitting.</p>
         <dl className="dialog-selections">
           {titles.map(({ id, name, selected }) => selected && (
             <div key={id}>
@@ -251,14 +246,13 @@ function CategoryNavigation({ className, titles, activeSection }: {
   );
 }
 
-function CandidateCard({ candidate, title, number, priority, selected, disabled, pairedSelection, onSelect }: {
+function CandidateCard({ candidate, title, number, priority, selected, disabled, onSelect }: {
   candidate: Nominee;
   title: string;
   number: number;
   priority: boolean;
   selected: boolean;
   disabled: boolean;
-  pairedSelection: boolean;
   onSelect: () => void;
 }) {
   return (
@@ -281,11 +275,11 @@ function CandidateCard({ candidate, title, number, priority, selected, disabled,
           className={`action candidate-select${selected ? " is-selected" : ""}`}
           aria-label={`${candidate.nameEn} for ${title}`}
           aria-pressed={selected}
-          disabled={disabled || pairedSelection}
+          disabled={disabled}
           onClick={onSelect}
         >
           {selected && <Check size={16} aria-hidden="true" />}
-          {selected ? "Selected" : pairedSelection ? "Selected for other title" : "Select nominee"}
+          {selected ? "Selected" : "Select nominee"}
         </button>
       </div>
     </article>
