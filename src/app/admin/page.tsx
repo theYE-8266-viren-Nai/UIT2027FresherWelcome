@@ -5,7 +5,6 @@ import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Download, LogOut, Pause, Play, RefreshCw, Trash2 } from "lucide-react";
 import { ballotTitles, type Nominee } from "@/lib/candidates";
-import { NomineePhoto } from "../nominee-photo";
 
 type Result = Nominee & { votes: number };
 type TitleId = (typeof ballotTitles)[number]["id"];
@@ -255,7 +254,6 @@ function RankedResults({ first, second, data, loading }: {
           return (
             <li className="ranked-row" key={row.id}>
               <span className="result-rank" aria-label={`Rank ${rank}`}>{rank}</span>
-              <NomineePhoto className="result-photo" src={row.image} alt="" sizes="48px" />
               <div className="result-person">
                 <span className="table-name" lang="en">{row.nameEn}</span>
                 <span className="table-myanmar" lang="my">{row.nameMy}</span>
