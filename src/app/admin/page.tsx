@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowUpRight, Download, LogOut, Pause, Play, RefreshCw } from "lucide-react";
+import { ArrowUpRight, Download, LogOut, Pause, Play, RefreshCw, Trash2 } from "lucide-react";
 import { ballotTitles, type Nominee } from "@/lib/candidates";
 import { NomineePhoto } from "../nominee-photo";
 
@@ -14,10 +14,14 @@ type Data = { isOpen: boolean; ballots: number } & Record<TitleId, Result[]>;
 export default function AdminPage() {
   const [data, setData] = useState<Data | null>(null);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
+  const [resetting, setResetting] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const pauseDialog = useRef<HTMLDialogElement>(null);
+  const resetDialog = useRef<HTMLDialogElement>(null);
+  const updating = busy || resetting;
 
   const refresh = useCallback(async () => {
     setRefreshing(true);
@@ -75,6 +79,35 @@ export default function AdminPage() {
     }
   }
 
+  async function resetVotes() {
+    resetDialog.current?.close();
+    setResetting(true);
+    setNotice("");
+    setError("");
+    try {
+      const response = await fetch("/api/admin/results/reset", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ confirm: true }),
+      });
+      if (response.status === 401) {
+        window.location.replace("/admin/sign-in");
+        return;
+      }
+      if (!response.ok) {
+        const result = await response.json();
+        throw new Error(result.error || "Could not reset votes.");
+      }
+      setData(null);
+      setNotice("All existing ballots were cleared.");
+      await refresh();
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : "Could not reset votes.");
+    } finally {
+      setResetting(false);
+    }
+  }
+
   function exportResults() {
     if (!data) return;
     const rows = [
@@ -120,6 +153,7 @@ export default function AdminPage() {
             </span>
           </header>
           {error && <p className="error-note" role="alert">{error}</p>}
+          {notice && <p className="notice-note" role="status">{notice}</p>}
 
           <dl className="stat-grid" aria-label="Voting statistics">
             <div><dt>Ballots submitted</dt><dd>{data?.ballots.toLocaleString("en") ?? "—"}</dd></div>
@@ -132,7 +166,7 @@ export default function AdminPage() {
             <div className="control-grid">
               <button
                 className={data?.isOpen ? "action" : "action action-primary"}
-                disabled={busy || refreshing || !data}
+                disabled={updating || refreshing || !data}
                 onClick={() => {
                   if (data?.isOpen) pauseDialog.current?.showModal();
                   else void setOpen(true);
@@ -141,11 +175,17 @@ export default function AdminPage() {
                 {data?.isOpen ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
                 {busy ? "Saving…" : data?.isOpen ? "Pause voting" : "Open voting"}
               </button>
-              <button className="action" disabled={refreshing || busy} onClick={() => void refresh()}>
+              <button className="action" disabled={refreshing || updating} onClick={() => {
+                setNotice("");
+                void refresh();
+              }}>
                 <RefreshCw size={16} aria-hidden="true" /> {refreshing ? "Refreshing…" : "Refresh"}
               </button>
-              <button className="action" disabled={!data} onClick={exportResults}>
+              <button className="action" disabled={!data || resetting} onClick={exportResults}>
                 <Download size={16} aria-hidden="true" /> Export CSV
+              </button>
+              <button className="action action-danger" disabled={updating || refreshing || !data?.ballots} onClick={() => resetDialog.current?.showModal()}>
+                <Trash2 size={16} aria-hidden="true" /> {resetting ? "Resetting…" : "Reset votes"}
               </button>
             </div>
           </section>
@@ -166,6 +206,14 @@ export default function AdminPage() {
             pauseDialog.current?.close();
             void setOpen(false);
           }}>Pause voting</button>
+        </div>
+      </dialog>
+      <dialog ref={resetDialog} className="app-dialog" aria-labelledby="reset-heading" aria-describedby="reset-description">
+        <h2 id="reset-heading">Reset all votes?</h2>
+        <p id="reset-description">This permanently deletes all submitted ballots for Queen, Princess, King, and Prince. Everyone who already voted can vote again.</p>
+        <div className="dialog-actions">
+          <form method="dialog"><button className="action" autoFocus>Cancel</button></form>
+          <button className="action action-danger" onClick={() => void resetVotes()}>Reset all votes</button>
         </div>
       </dialog>
     </div>
