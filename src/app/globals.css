@@ -332,6 +332,10 @@ button:disabled { cursor: not-allowed; }
 }
 
 .stat-grid, .control-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.control-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.action-danger:not(:disabled) { border-color: #ad4040; color: #921f24; }
+.action-danger:hover:not(:disabled) { border-color: #921f24; background: #fbecee; color: #921f24; }
+.notice-note { margin-block: 8px 16px; color: var(--accent-foreground); }
 .stat-grid { margin: 0; }
 .stat-grid > div { padding: 16px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); }
 .stat-grid dt { color: var(--muted-foreground); font-size: .875rem; }
