@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowLeft, ArrowRight, Eye, EyeOff, LockKeyhole } from "lucide-react";
 import { type FormEvent, useState } from "react";
 
@@ -36,7 +37,7 @@ export default function AdminSignIn() {
     <div className="admin-sign-in">
       <header className="shell masthead">
         <Link className="brand" href="/">
-          <span className="brand-mark">UIT</span>
+          <Image className="brand-mark" src="/uit-logo.png" alt="" width={40} height={36} loading="eager" />
           <span>Fresher Welcome <strong>2027</strong></span>
         </Link>
         <Link className="masthead-link" href="/"><ArrowLeft size={16} aria-hidden="true" /> Public ballot</Link>

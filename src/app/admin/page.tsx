@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Download, LogOut, Pause, Play, RefreshCw } from "lucide-react";
 import { ballotTitles, type Nominee } from "@/lib/candidates";
@@ -100,7 +101,7 @@ export default function AdminPage() {
       <div className="shell">
         <header className="masthead">
           <Link className="brand" href="/">
-            <span className="brand-mark">UIT</span>
+            <Image className="brand-mark" src="/uit-logo.png" alt="" width={40} height={36} loading="eager" />
             <span>Fresher Welcome <strong>2027</strong></span>
           </Link>
           <div className="admin-header-links">
