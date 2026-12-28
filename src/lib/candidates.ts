@@ -6,8 +6,8 @@ export type Nominee = {
   image: string;
 };
 
-// Both titles use the same roster. IDs match the active King entries in Neon.
-export const kingAndPrinceNominees: Nominee[] = [
+// IDs match the active King entries in Neon.
+export const kingNominees: Nominee[] = [
   { id: "5", nameEn: "Mg Aung Kaung Myat", nameMy: "မောင်အောင်ကောင်းမြတ်", section: "D", image: "/candidates/king-05-aung-kaung-myat.jpg" },
   { id: "6", nameEn: "Mg Thu Rein Soe Myat", nameMy: "မောင်သူရိန်စိုးမြတ်", section: "D", image: "/candidates/king-06-thu-rein-soe-myat.jpg" },
   { id: "8", nameEn: "Mg Shinn Myat Kyaw Zin Min", nameMy: "မောင်သျှင်းမြတ်ကျော်ဇင်မင်း", section: "A", image: "/candidates/king-08-shinn-myat-kyaw-zin-min.jpg" },
@@ -35,10 +35,8 @@ export const candidates: Nominee[] = [
 ];
 
 export const ballotTitles = [
-  { id: "queen", field: "queenCandidateId", pairedField: "princessCandidateId", name: "Queen", icon: "👑", nominees: candidates },
-  { id: "princess", field: "princessCandidateId", pairedField: "queenCandidateId", name: "Princess", icon: "✨", nominees: candidates },
-  { id: "king", field: "kingCandidateId", pairedField: "princeCandidateId", name: "King", icon: "👑", nominees: kingAndPrinceNominees },
-  { id: "prince", field: "princeCandidateId", pairedField: "kingCandidateId", name: "Prince", icon: "✨", nominees: kingAndPrinceNominees },
+  { id: "king", field: "kingCandidateId", name: "King", nominees: kingNominees },
+  { id: "queen", field: "queenCandidateId", name: "Queen", nominees: candidates },
 ] as const;
 
 export type BallotField = (typeof ballotTitles)[number]["field"];
