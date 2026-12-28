@@ -5,7 +5,7 @@ import Image from "next/image";
 import { ArrowLeft, ArrowRight, Eye, EyeOff, LockKeyhole } from "lucide-react";
 import { type FormEvent, useState } from "react";
 
-export default function AdminSignIn() {
+export default function AdminSignIn({ dashboardPath }: { dashboardPath: string }) {
   const [visible, setVisible] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -26,7 +26,7 @@ export default function AdminSignIn() {
         const body = await response.json();
         throw new Error(body.error);
       }
-      window.location.replace("/admin");
+      window.location.replace(dashboardPath);
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : "Could not sign in. Please try again.");
       setBusy(false);

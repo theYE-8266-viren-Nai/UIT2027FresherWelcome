@@ -16,14 +16,14 @@ Requirements: Node.js 20.9 or later and the hosted Supabase project.
    ```
 
 4. Start the app with `npm run dev`, then open http://localhost:3000.
-5. Set `ADMIN_SESSION_SECRET` to a private 32-byte random secret (64 hex characters). Generate one locally with `node -p "require('node:crypto').randomBytes(32).toString('hex')"`. Visit `/admin` and sign in with the admin environment credentials to open voting and view the separate tallies.
+5. Set `ADMIN_SESSION_SECRET` to a private 32-byte random secret (64 hex characters). Generate one locally with `node -p "require('node:crypto').randomBytes(32).toString('hex')"`. Generate `ADMIN_PANEL_PATH` with `node -p "'uit-office-' + require('node:crypto').randomBytes(12).toString('hex')"` and put it in your environment file. Open the configured path on your app and sign in with the admin credentials.
 
 ## Ballot behavior
 
 - Each new ballot stores the King and Queen choices in one database row. Existing ballots still contribute any recorded King and Queen votes.
 - The API checks each nominee ID against its title’s roster and rejects submissions while voting is closed.
 - A unique fingerprint constraint blocks a second ballot from the same browser fingerprint. Browser fingerprints provide duplicate protection but do not establish student eligibility.
-- Admin results contain the submitted ballot count and independent totals for each title. Admin credentials must be configured before using `/admin`.
+- Admin results contain the submitted ballot count and independent totals for each title. The private dashboard path still requires a valid admin session.
 
 ## Candidate images
 
@@ -31,6 +31,6 @@ The candidate collages in `public/candidates/` come from the [nominee spreadshee
 
 ## Deployment
 
-Configure `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `DATABASE_URL`, `DIRECT_URL`, `ADMIN_USERNAME`, `ADMIN_PASSWORD`, and `ADMIN_SESSION_SECRET` in Vercel. For Neon, use the pooled URL for `DATABASE_URL` and the direct URL for `DIRECT_URL`. For an existing voting database, apply [the King and Queen ballot SQL upgrade](prisma/sql/enable-king-queen-ballots.sql) using the direct connection before deploying. The upgrade preserves historical ballots. Keep admin credentials, the session secret, and the database password private.
+Configure `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `DATABASE_URL`, `DIRECT_URL`, `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET`, and `ADMIN_PANEL_PATH` in Vercel. For Neon, use the pooled URL for `DATABASE_URL` and the direct URL for `DIRECT_URL`. For an existing voting database, apply [the King and Queen ballot SQL upgrade](prisma/sql/enable-king-queen-ballots.sql) using the direct connection before deploying. The upgrade preserves historical ballots. Keep admin credentials, the session secret, and the database password private.
 
 After creating the voting tables, apply [the targeted security SQL upgrade](prisma/sql/add-voting-security.sql) using the direct connection. This sets up admin session revocation and sign-in throttling.
